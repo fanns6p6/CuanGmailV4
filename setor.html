@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Setor Email - CuanGmail</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  body { font-family: 'Inter', sans-serif; }
+  .gradient-bg { background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%); }
+  .card { background: #fff; border: 1px solid #eef0f4; }
+</style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen">
+
+<div id="sidebar-overlay" class="fixed inset-0 bg-black/40 z-30 hidden md:hidden"></div>
+
+<aside id="sidebar" class="fixed top-0 left-0 h-full w-64 bg-slate-900 text-white z-40 -translate-x-full md:translate-x-0 transition-transform duration-200">
+  <div class="p-5 flex items-center gap-2 border-b border-white/10">
+    <div class="w-9 h-9 rounded-xl gradient-bg flex items-center justify-center font-extrabold text-sm">CG</div>
+    <span class="font-bold text-lg">CuanGmail</span>
+  </div>
+  <nav class="p-4 space-y-1 text-sm">
+    <a href="/dashboard/index.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i class="fa-solid fa-house w-4"></i> Beranda</a>
+    <a href="/dashboard/setor.html" class="flex items-center gap-3 px-4 py-3 rounded-xl bg-white/10 font-medium"><i class="fa-solid fa-paper-plane w-4"></i> Setor Email</a>
+    <a href="/dashboard/riwayat.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i class="fa-solid fa-clock-rotate-left w-4"></i> Riwayat</a>
+    <a href="/dashboard/saldo.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i class="fa-solid fa-wallet w-4"></i> Saldo</a>
+    <a href="/dashboard/profil.html" class="flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-white/5 transition"><i class="fa-solid fa-user w-4"></i> Profil</a>
+    <button onclick="doLogout()" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-rose-500/10 text-rose-300 transition mt-4"><i class="fa-solid fa-right-from-bracket w-4"></i> Keluar</button>
+  </nav>
+</aside>
+
+<div class="md:ml-64">
+  <header class="bg-white border-b border-slate-200 px-5 py-4 flex items-center justify-between sticky top-0 z-20">
+    <div class="flex items-center gap-3">
+      <button id="sidebar-toggle" class="md:hidden text-slate-600"><i class="fa-solid fa-bars text-lg"></i></button>
+      <h1 class="font-bold text-lg">Setor Email</h1>
+    </div>
+    <div class="flex items-center gap-2 text-sm">
+      <div class="w-8 h-8 rounded-full gradient-bg flex items-center justify-center font-bold text-xs" id="userInitial">-</div>
+      <span class="hidden sm:inline font-medium" id="userName">-</span>
+    </div>
+  </header>
+
+  <main class="p-5 max-w-3xl mx-auto">
+    <div class="card rounded-2xl p-6">
+      <form id="depositForm" class="space-y-4">
+        <div>
+          <label class="text-sm font-medium mb-1.5 block">Pilih Room</label>
+          <select id="roomId" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-indigo-400">
+            <option value="">Memuat room...</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-sm font-medium mb-1.5 block">Daftar Email (1 email per baris)</label>
+          <textarea id="listText" rows="8" required placeholder="email1@gmail.com&#10;email2@gmail.com"
+            class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-indigo-400 font-mono"></textarea>
+          <div class="text-xs text-slate-400 mt-1"><span id="emailCount">0</span> email terdeteksi</div>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="text-sm font-medium mb-1.5 block">Bank/E-Wallet Tujuan</label>
+            <select id="withdrawalBank" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-indigo-400">
+              <option value="DANA">DANA</option>
+              <option value="OVO">OVO</option>
+              <option value="GOPAY">GoPay</option>
+              <option value="BCA">BCA</option>
+              <option value="BRI">BRI</option>
+              <option value="BNI">BNI</option>
+            </select>
+          </div>
+          <div>
+            <label class="text-sm font-medium mb-1.5 block">Nomor Tujuan</label>
+            <input type="text" id="withdrawalAccount" required placeholder="08123456789"
+              class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm outline-none focus:border-indigo-400" />
+          </div>
+        </div>
+        <button type="submit" id="submitBtn" class="w-full py-3 rounded-xl gradient-bg text-white font-semibold hover:opacity-90 transition">
+          Setor Sekarang
+        </button>
+      </form>
+    </div>
+
+    <div id="jobStatusCard" class="hidden card rounded-2xl p-6 mt-5">
+      <h2 class="font-bold mb-3"><i class="fa-solid fa-spinner fa-spin text-indigo-500 mr-1"></i> Status Pemrosesan</h2>
+      <div id="jobStatusText" class="text-sm text-slate-500">Menunggu hasil dari server...</div>
+    </div>
+  </main>
+</div>
+
+<script src="/js/app.js"></script>
+<script>
+  (async function init() {
+    const user = await requireAuth();
+    if (!user) return;
+    document.getElementById("userName").textContent = user.username;
+    document.getElementById("userInitial").textContent = user.username.charAt(0).toUpperCase();
+    initSidebarToggle();
+    loadRooms();
+  })();
+
+  async function loadRooms() {
+    const select = document.getElementById("roomId");
+    const result = await apiFetch("/user/rooms");
+    if (!result.ok || !result.rooms?.length) {
+      select.innerHTML = `<option value="">Tidak ada room aktif</option>`;
+      return;
+    }
+    select.innerHTML = result.rooms
+      .map((r) => `<option value="${r.id}">${r.name} - ${formatRupiah(r.price)}/email</option>`)
+      .join("");
+  }
+
+  document.getElementById("listText").addEventListener("input", (e) => {
+    const count = e.target.value.split("\n").map((l) => l.trim()).filter(Boolean).length;
+    document.getElementById("emailCount").textContent = count;
+  });
+
+  document.getElementById("depositForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("submitBtn");
+
+    const payload = {
+      roomId: document.getElementById("roomId").value,
+      listText: document.getElementById("listText").value.trim(),
+      withdrawalBank: document.getElementById("withdrawalBank").value,
+      withdrawalAccount: document.getElementById("withdrawalAccount").value.trim(),
+    };
+
+    if (!payload.roomId) return showToast("Pilih room terlebih dahulu.", "error");
+
+    setButtonLoading(btn, true, "Mengirim...");
+    const result = await apiFetch("/user/deposit", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+    setButtonLoading(btn, false);
+
+    if (!result.ok) return showToast(result.message || "Gagal menyetor email.", "error");
+
+    showToast("Setoran berhasil dikirim, sedang diproses.", "success");
+    if (result.jobId) pollDepositJob(result.jobId);
+  });
+
+  function pollDepositJob(jobId) {
+    const card = document.getElementById("jobStatusCard");
+    const text = document.getElementById("jobStatusText");
+    card.classList.remove("hidden");
+    text.textContent = "Memproses setoran...";
+
+    let attempts = 0;
+    const maxAttempts = 30;
+
+    const interval = setInterval(async () => {
+      attempts += 1;
+      const result = await apiFetch(`/user/deposit-job/${jobId}`);
+
+      if (result.ok && result.status === "done") {
+        clearInterval(interval);
+        text.innerHTML = `
+          <div class="grid grid-cols-3 gap-3 text-center">
+            <div><div class="text-emerald-600 font-bold text-lg">${result.accepted?.length || 0}</div><div class="text-xs text-slate-400">Diterima</div></div>
+            <div><div class="text-amber-600 font-bold text-lg">${result.duplicates?.length || 0}</div><div class="text-xs text-slate-400">Duplikat</div></div>
+            <div><div class="text-rose-600 font-bold text-lg">${result.errors?.length || 0}</div><div class="text-xs text-slate-400">Error</div></div>
+          </div>`;
+        showToast("Pemrosesan setoran selesai!", "success");
+        document.getElementById("depositForm").reset();
+        document.getElementById("emailCount").textContent = "0";
+        return;
+      }
+
+      if (!result.ok) {
+        clearInterval(interval);
+        text.textContent = result.message || "Gagal memeriksa status.";
+        return;
+      }
+
+      if (attempts >= maxAttempts) {
+        clearInterval(interval);
+        text.textContent = "Waktu tunggu habis. Cek riwayat setoran untuk hasil terbaru.";
+      }
+    }, 3000);
+  }
+</script>
+</body>
+</html>
